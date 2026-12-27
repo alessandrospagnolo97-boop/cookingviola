@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cooking Viola</title>
+<meta name="claude:search" content="Cooking Viola: il sito musicale di Viola con lettore cassette a forma di stereo da cucina e un gioco di cucina in stile console portatile. Si sceglie una ricetta e si gioca con la sua canzone.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b1a47;--viola:#8a5be0;--pom:#ff5d63;--burro:#ffd43b;--menta:#62d9b2;--cielo:#8fd3ff;--panna:#fffaf0;--tile:#d9f3ff;--grout:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--tile:#4b3a75;--grout:#6a55a0}}
+*{box-sizing:border-box}body{margin:0;font:500 16px Fredoka,"Trebuchet MS",sans-serif;color:var(--ink);background:var(--tile) linear-gradient(var(--grout) 4px,transparent 4px) 0 0/56px 56px;background-image:linear-gradient(var(--grout) 4px,transparent 4px),linear-gradient(90deg,var(--grout) 4px,transparent 4px)}
+main{max-width:860px;margin:auto;padding:16px}
+h1,h2,.f{font-family:"Lilita One",Fredoka,sans-serif;font-weight:400}
+h1{font-size:clamp(48px,13vw,104px);line-height:.95;margin:0;color:var(--burro);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:0 8px 0 var(--ink)}
+h2{font-size:30px;margin:0 0 12px}
+.box{background:var(--panna);border:4px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:18px;margin:0 0 30px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--viola)}
+header svg{width:34%;max-width:190px;flex:none}
+button{font:700 16px Fredoka,sans-serif;color:var(--ink);background:var(--panna);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);padding:10px 14px;cursor:pointer;touch-action:manipulation}
+button:active,button.on{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--pom);outline-offset:3px}
+.big{display:block;width:100%;font:400 40px "Lilita One",sans-serif;background:var(--pom);padding:18px;margin-bottom:30px;border-width:5px;animation:bo 1.6s infinite}
+@keyframes bo{8%{scale:1.03 .95}16%{scale:.98 1.04}24%{scale:1}}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+li{display:flex;gap:8px}li button:first-child{flex:1;text-align:left}
+li button.cur{background:var(--burro)}li .cook{background:var(--menta)}
+.stereo{background:var(--menta)}
+.tape{background:var(--viola);border:4px solid var(--ink);border-radius:16px;padding:12px;text-align:center}
+.label{background:var(--panna);border:3px solid var(--ink);border-radius:8px;padding:6px;overflow-wrap:anywhere}
+.reels{display:flex;justify-content:center;gap:60px;padding:10px 0 0}
+.reel{width:64px;height:64px;border-radius:50%;border:4px solid var(--ink);background:repeating-conic-gradient(var(--panna) 0 30deg,var(--ink) 0 60deg);animation:sp 2s linear infinite paused}
+.playing .reel{animation-play-state:running}@keyframes sp{to{rotate:360deg}}
+.vu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.vu canvas{width:100%;border:3px solid var(--ink);border-radius:14px;background:var(--panna)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.row{display:flex;align-items:center;gap:10px;margin-top:16px}.row input{flex:1;min-width:0;height:36px;accent-color:var(--pom)}
+#game{position:fixed;inset:0;z-index:5;background:var(--viola);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(16px + env(safe-area-inset-bottom,0px))}
+#game[hidden]{display:none}.ds{max-width:min(620px,max(300px,calc((100vh - 260px)*1.33)));margin:auto}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.screen{background:var(--panna);border:5px solid var(--ink);border-radius:18px;padding:8px 12px;margin-bottom:10px}
+.screen h2{margin:0;font-size:24px}.screen p{margin:2px 0}
+.bar{height:12px;border:3px solid var(--ink);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--menta)}
+#cv{display:block;width:100%;aspect-ratio:4/3;border:5px solid var(--ink);border-radius:18px;background:#ffe7b8;touch-action:none;user-select:none}
+#menu{display:grid;gap:14px;margin-top:12px}
+@media(prefers-reduced-motion:reduce){.big,.reel{animation:none}}
+#cv[hidden]{display:none}.keys{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:520px){.keys{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:11.5vw;-webkit-text-stroke-width:7px}header svg{width:28%}}
+@media(orientation:landscape) and (max-height:520px){.ds{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-content:start}.top,.screen{grid-column:1;margin:0}#menu{grid-column:1;margin:0}#cv{grid-column:2;grid-row:1/span 3;width:min(58vw,calc((100vh - 30px)*1.333))}}
+</style></head><body>
+<main>
+<header class="box"><div><h1>COOKING<br>VIOLA</h1></div>
+<svg viewBox="0 0 120 140" role="img" aria-label="Melina, la melanzana cuoca" stroke="#2b1a47" stroke-width="4" stroke-linejoin="round">
+<ellipse cx="60" cy="94" rx="40" ry="42" fill="#b48cff"/><path d="M36 54C10 45 25 12 47 24C50 0 82 4 80 26C104 15 110 48 84 54Z" fill="#fff"/><path d="M36 53h48v13H36z" fill="#fff"/>
+<circle cx="45" cy="88" r="6" fill="#2b1a47"/><circle cx="75" cy="88" r="6" fill="#2b1a47"/><circle cx="47" cy="86" r="1" fill="#fff"/><circle cx="77" cy="86" r="1" fill="#fff"/>
+<path d="M45 105q15 22 30 0z" fill="#ff5d63"/><circle cx="33" cy="102" r="6" fill="#ff9ec4" stroke="none"/><circle cx="87" cy="102" r="6" fill="#ff9ec4" stroke="none"/></svg></header>
+<button class="big" id="lets">LET’S COOK!</button>
+<section class="box stereo" id="stereo" aria-label="Stereo da cucina"><h2>Lo stereo di cucina</h2>
+<div class="tape"><div class="label f" id="now" aria-live="polite"></div><div class="reels"><div class="reel"></div><div class="reel"></div></div><div id="time"></div></div>
+<div class="vu"><canvas width="200" height="100" aria-label="VU meter sinistro"></canvas><canvas width="200" height="100" aria-label="VU meter destro"></canvas></div>
+<div class="keys"><button id="play">▶ Play</button><button id="pause">⏸ Pausa</button><button id="stop">⏹ Stop</button><button id="prev">⏮ Traccia</button><button id="rew">⏪ Indietro</button><button id="ff">⏩ Avanti</button><button id="next">⏭ Traccia</button><button id="loop" aria-pressed="false">🔁 Ripeti</button></div>
+<label class="row">Pitch<input id="pitch" type="range" min="70" max="130" value="100"><output id="pv">0%</output></label></section>
+<section class="box"><h2>Il ricettario</h2><ol id="list"></ol></section>
+</main>
+<div id="game" hidden role="dialog" aria-label="Let’s cook"><div class="ds">
+<div class="top"><button id="exit">✕ Esci</button><button id="mus">⏸ Musica</button></div>
+<div class="screen" aria-live="polite"><h2 id="st"></h2><p id="hint"></p><div class="bar"><i id="tm"></i></div></div>
+<div id="menu"></div><canvas id="cv" width="400" height="300"></canvas></div></div>
+<audio id="au" preload="metadata"></audio>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),au=$("au");
+/* BRANI: per mettere la canzone vera cambia il file nella riga giusta */
+const A="audio.mp3";
+const TRACKS=["Ricetta","Bosco","Pozzanghere","Tartare","Pastel de nata","Te l’ho detto","Me l’avevi promesso","Brodo","Spaghetti alle vongole"].map(t=>({t,src:A}));
+/* RICETTE: track = posizione in TRACKS (da 0). Per aggiungerne una, copia un blocco */
+const S=(type,title,hint,o)=>({type,title,hint,...o});
+const RECIPES=[
+{track:8,name:"Spaghetti alle vongole",dish:"vongole",steps:[
+ S("clean","Pulisci le vongole","Strofina via la sabbia trascinando la spugna.",{item:"vongola"}),
+ S("chop","Taglia l’aglio","Trascina il coltello giù lungo ogni tratteggio.",{item:"aglio",cuts:4}),
+ S("chop","Trita il prezzemolo","Tagli rapidi lungo i tratteggi.",{item:"prezzemolo",cuts:6}),
+ S("pour","Riempi la pentola","Trascina in su per inclinare la brocca. Fermati alla riga.",{liq:"#8fd3ff"}),
+ S("timing","Fai bollire l’acqua","Tocca quando la lancetta è nel verde.",{label:"Bollore"}),
+ S("timing","Cuoci gli spaghetti","Scola al dente: tocca nel verde.",{label:"Al dente",speed:1.5}),
+ S("toss","Salta in padella","Scorri verso l’alto quando il cibo è in padella.",{n:5})]},
+{track:7,name:"Brodo",dish:"brodo",steps:[
+ S("chop","Taglia le carote","Trascina il coltello giù lungo ogni tratteggio.",{item:"carota",cuts:5}),
+ S("chop","Taglia il sedano","Segui i tratteggi.",{item:"sedano",cuts:5}),
+ S("chop","Taglia la cipolla","Piano, senza piangere.",{item:"cipolla",cuts:4}),
+ S("drop","Tutto in pentola","Trascina ogni verdura nella pentola.",{}),
+ S("pour","Aggiungi l’acqua","Trascina in su per inclinare la brocca. Fermati alla riga.",{liq:"#8fd3ff"}),
+ S("stir","Mescola il brodo","Fai cerchi nella pentola.",{turns:8})]}];
+
+/* PLAYER: un solo <audio>, usato anche dal gioco */
+let cur=0,ac,an=[];
+function load(i){cur=(i+TRACKS.length)%TRACKS.length;au.src=TRACKS[cur].src;au.preservesPitch=au.webkitPreservesPitch=false;rate();
+ $("now").textContent=(cur+1)+". "+TRACKS[cur].t;document.querySelectorAll("li button:first-child").forEach((b,k)=>b.classList.toggle("cur",k===cur))}
+function rate(){au.defaultPlaybackRate=au.playbackRate=$("pitch").value/100;const d=$("pitch").value-100;$("pv").value=(d>0?"+":"")+d+"%"}
+function graph(){if(ac){ac.resume();return}if(location.protocol==="file:")return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ ac=new C();const s=ac.createMediaElementSource(au),sp=ac.createChannelSplitter(2),up=ac.createGain();up.channelCount=2;up.channelCountMode="explicit";s.connect(ac.destination);s.connect(up);up.connect(sp);
+ an=[0,1].map(i=>{const a=ac.createAnalyser();a.fftSize=512;sp.connect(a,i);return a})}
+function play(){graph();au.play().catch(()=>{$("now").textContent="Premi Play per avviare la musica"})}
+$("play").onclick=play;$("pause").onclick=()=>au.pause();$("stop").onclick=()=>{au.pause();au.currentTime=0};
+const skip=d=>{const on=!au.paused;load(cur+d);if(on)play()};$("prev").onclick=()=>skip(-1);$("next").onclick=()=>skip(1);
+for(const[id,d]of[["rew",-5],["ff",5]]){let t;const go=()=>au.currentTime=Math.max(0,au.currentTime+d),end=()=>clearInterval(t),b=$(id);
+ b.onpointerdown=()=>{go();end();t=setInterval(go,250)};b.onpointerup=b.onpointerleave=b.onpointercancel=end;b.onclick=e=>{if(!e.detail)go()}}
+$("loop").onclick=e=>{au.loop=!au.loop;e.target.classList.toggle("on",au.loop);e.target.setAttribute("aria-pressed",au.loop)};
+$("pitch").oninput=rate;au.onended=()=>{skip(1);play()};
+const fmt=s=>isFinite(s)?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"0:00";
+au.onplay=au.onpause=()=>{$("stereo").classList.toggle("playing",!au.paused);$("mus").textContent=au.paused?"▶ Musica":"⏸ Musica"};
+$("mus").onclick=()=>au.paused?play():au.pause();
+TRACKS.forEach((t,i)=>{const li=document.createElement("li"),b=document.createElement("button");b.textContent=(i+1)+". "+t.t;b.onclick=()=>{load(i);play()};li.append(b);
+ const r=RECIPES.find(r=>r.track===i);if(r){const c=document.createElement("button");c.className="cook";c.textContent="🍳 Cucina";c.onclick=()=>start(r);li.append(c)}$("list").append(li)});
+const vus=[...document.querySelectorAll(".vu canvas")],lv=[0,0],buf=new Uint8Array(512);
+function meters(now){vus.forEach((c,i)=>{let v=0;if(!au.paused){if(an[i]){an[i].getByteTimeDomainData(buf);let s=0;for(const x of buf)s+=((x-128)/128)**2;v=Math.min(1,Math.sqrt(s/512)*3)}else v=.45+.2*Math.sin(now/90+i)}
+ lv[i]+=(v-lv[i])*.25;const g=c.getContext("2d");g.clearRect(0,0,200,100);g.lineWidth=12;[["#62d9b2",0,.6],["#ffd43b",.6,.8],["#ff5d63",.8,1]].forEach(([k,a,b])=>{g.strokeStyle=k;g.beginPath();g.arc(100,95,70,Math.PI*(1.15+a*.7),Math.PI*(1.15+b*.7));g.stroke()});
+ const an2=Math.PI*(1.15+lv[i]*.7);g.strokeStyle="#2b1a47";g.lineWidth=5;g.beginPath();g.moveTo(100,95);g.lineTo(100+80*Math.cos(an2),95+80*Math.sin(an2));g.stroke()});
+ $("time").textContent=fmt(au.currentTime)+" / "+fmt(au.duration)}
+
+/* DISEGNI */
+const cv=$("cv"),g=cv.getContext("2d");
+function sh(fill,path){g.beginPath();path();g.fillStyle=fill;g.fill();g.lineWidth=4;g.strokeStyle="#2b1a47";g.lineJoin="round";g.stroke()}
+const ell=(f,x,y,a,b,r=0)=>sh(f,()=>g.ellipse(x,y,a,b,r,0,7)),rr=(f,x,y,w,h,r=10)=>sh(f,()=>g.roundRect(x,y,w,h,r));
+function txt(s,x,y,n=28,c="#ffd43b"){g.font=n+"px 'Lilita One',sans-serif";g.textAlign="center";g.lineWidth=7;g.strokeStyle="#2b1a47";g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)}
+function food(k,x,y,s=1){g.save();g.translate(x,y);g.scale(s,s);
+ if(k==="vongola"){sh("#f3d9b1",()=>{g.moveTo(0,28);g.bezierCurveTo(-60,10,-35,-35,0,-30);g.bezierCurveTo(35,-35,60,10,0,28)});for(const i of[-20,0,20]){g.beginPath();g.moveTo(0,24);g.lineTo(i,-18);g.stroke()}}
+ else if(k==="aglio"){sh("#fff6e8",()=>{g.moveTo(0,-45);g.bezierCurveTo(10,-20,75,-10,45,28);g.quadraticCurveTo(0,55,-45,28);g.bezierCurveTo(-75,-10,-10,-20,0,-45)})}
+ else if(k==="carota"){sh("#ff8c2b",()=>{g.moveTo(-90,-25);g.quadraticCurveTo(30,-25,100,0);g.quadraticCurveTo(30,25,-90,25);g.closePath()});ell("#5cc95c",-108,0,22,12)}
+ else if(k==="sedano"){for(const d of[-18,8])rr("#a8e063",-95,d,170,20);ell("#4fae4f",88,0,28,28)}
+ else if(k==="cipolla"){ell("#d79be8",0,5,55,45);sh("#8cd867",()=>{g.moveTo(-10,-38);g.lineTo(0,-65);g.lineTo(10,-38)})}
+ else for(let i=0;i<9;i++)ell("#4fbf5a",(i%5)*38-76+(i>4?19:0),i>4?18:-8,26,18,i);
+ g.restore()}
+const pot=(liq,l)=>{rr("#c9c4dd",100,120,200,150,24);ell("#eeeaf8",200,125,110,30);if(l>0)ell(liq,200,128,95*Math.min(1,.4+l),22*Math.min(1,.4+l))};
+function plate(d){ell("#fff",200,170,150,90);ell(d==="brodo"?"#ffc94d":"#eef6ff",200,165,110,62);
+ if(d==="brodo"){for(let i=0;i<9;i++)ell(["#ff8c2b","#a8e063","#d79be8"][i%3],135+i*16,150+(i*29)%40,11,8)}
+ else{g.strokeStyle="#e8a500";g.lineWidth=6;for(let i=0;i<9;i++){g.beginPath();g.ellipse(180+i*5,165,65-i*4,28+i%3*7,i*.4,0,5);g.stroke()}for(const[x,y]of[[140,155],[235,140],[220,190],[170,195]])food("vongola",x,y,.55);for(let i=0;i<7;i++)ell("#4fbf5a",150+i*17,148+(i*31)%35,5,4)}}
+
+/* GIOCO */
+let R,si,st,scores,left,banner=null,done=true,P={x:200,y:150,down:false},last=0;
+const LIMIT=25,clamp=v=>Math.max(0,Math.min(100,Math.round(v))),grade=s=>s>=85?"PERFECT!":s>=55?"GOOD!":"OH NO!";
+function open(){$("game").hidden=false;document.body.style.overflow="hidden"}
+function menu(){open();done=true;R=null;$("st").textContent="Cosa cuciniamo?";$("hint").textContent="Ogni ricetta ha la sua canzone.";$("tm").style.width="0";cv.hidden=true;
+ $("menu").replaceChildren(...RECIPES.map(r=>btn("🍲 "+r.name,()=>start(r))))}
+function btn(t,f){const b=document.createElement("button");b.textContent=t;b.onclick=f;return b}
+function start(r){open();R=r;scores=[];$("menu").replaceChildren();cv.hidden=false;load(r.track);au.loop=true;$("loop").classList.add("on");play();step(0)}
+function step(i){si=i;const s=R.steps[i];done=false;banner=null;left=LIMIT;P.down=false;
+ st={t:0,p:0,n:0,miss:0,v:0,a:null,err:0,grab:null,cuts:[],y0:0,pos:[[90,90],[200,200],[310,90],[90,220],[310,220]].map(([x,y])=>({x,y,d:100,in:false}))};
+ if(s.type==="drop")st.pos=[[60,70],[200,55],[340,70]].map(([x,y],k)=>({x,y,k:["carota","sedano","cipolla"][k],in:false}));
+ $("st").textContent=(i+1)+"/"+R.steps.length+" "+s.title;$("hint").textContent=s.hint}
+function end(score){if(done)return;done=true;score=clamp(score);scores.push(score);banner={s:grade(score),t:1.5}}
+function result(){const v=Math.round(scores.reduce((a,b)=>a+b)/scores.length),stars=v>=85?3:v>=55?2:1;R.final={v,stars};
+ $("st").textContent=R.name+": "+grade(v);$("hint").textContent="Voto "+Math.round(v/10)+"/10  "+"★".repeat(stars)+"☆".repeat(3-stars);
+ $("menu").replaceChildren(btn("Rigioca",()=>start(R)),btn("Cambia ricetta",menu))}
+function exit(){$("game").hidden=true;document.body.style.overflow="";done=true;R=null}
+$("exit").onclick=exit;$("lets").onclick=menu;addEventListener("keydown",e=>{if(e.key==="Escape")exit()});
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left-5)*400/(r.width-10),y:(e.clientY-r.top-5)*300/(r.height-10)}}
+cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);Object.assign(P,pos(e),{down:true});if(done)return;const s=R.steps[si];st.y0=P.y;st.x0=P.x;st.a=null;
+ if(s.type==="drop")st.grab=st.pos.find(o=>!o.in&&Math.hypot(o.x-P.x,o.y-P.y)<65);
+ if(s.type==="timing"){const d=Math.abs(st.v-.72);end(d<.07?100:d<.18?70:25)}};
+cv.onpointermove=e=>{const q=pos(e),ox=P.x,oy=P.y;Object.assign(P,q);if(done||!P.down)return;const s=R.steps[si];
+ if(s.type==="clean"){const m=Math.hypot(q.x-ox,q.y-oy);for(const o of st.pos)if(Math.hypot(o.x-q.x,o.y-q.y)<45)o.d=Math.max(0,o.d-m*.7);
+  if(st.pos.every(o=>!o.d))end(60+left*3)}
+ if(s.type==="chop"&&q.y>oy){for(let i=0;i<s.cuts;i++){const x=cutX(i,s);if(!st.cuts[i]&&st.y0<130&&q.y>185&&Math.abs((q.x+st.x0)/2-x)<22){st.cuts[i]=1;st.err+=Math.abs((q.x+st.x0)/2-x);st.y0=999;
+   if(st.cuts.filter(Boolean).length===s.cuts)end(108-st.err/s.cuts*2-Math.max(0,12-left)*4)}}}
+ if(s.type==="chop"&&q.y<130){st.y0=q.y;st.x0=q.x}
+ if(s.type==="stir"){const a=Math.atan2(q.y-160,q.x-200);if(st.a!==null){let d=a-st.a;d=Math.atan2(Math.sin(d),Math.cos(d));st.p+=d}st.a=a;if(Math.abs(st.p)>s.turns*6.283)end(55+left*4)}
+ if(s.type==="drop"&&st.grab){st.grab.x=q.x;st.grab.y=q.y}
+ if(s.type==="toss"&&st.y0-q.y>60){st.y0=-999;if(st.t<.05){st.t=1;if(++st.n>=s.n)end(100-st.miss*14)}else st.miss++}};
+cv.onpointerup=cv.onpointercancel=()=>{P.down=false;if(done)return;const s=R.steps[si];
+ if(s.type==="drop"&&st.grab){const o=st.grab;if(Math.hypot(o.x-200,o.y-180)<110)o.in=true;else st.miss++;st.grab=null;if(st.pos.every(o=>o.in))end(100-st.miss*15)}
+ if(s.type==="pour"&&st.p>.6)end(100-Math.abs(st.p-.8)*300)};
+const cutX=(i,s)=>100+(i+.5)*200/s.cuts;
+function draw(dt,now){g.clearRect(0,0,400,300);
+ if(done&&!banner){if(R&&R.final){plate(R.dish);for(let i=0;i<R.final.stars;i++)txt("★",150+i*50,60+Math.sin(now/200+i)*6,48)}return}
+ const s=R.steps[si];rr("#f4bd75",15,35,370,250,24);
+ if(!done){left-=dt;$("tm").style.width=Math.max(0,left/LIMIT*100)+"%"}
+ if(s.type==="clean"){for(const o of st.pos){food("vongola",o.x,o.y);g.globalAlpha=o.d/100;for(let i=0;i<5;i++)ell("#8a6235",o.x-22+i*11,o.y-10+(i*13)%22,8,7);g.globalAlpha=1;if(!o.d)txt("✨",o.x+25,o.y-20,22)}
+  rr("#ffe14d",P.x-30,P.y-18,60,36,12)}
+ if(s.type==="chop"){food(s.item,200,160);for(let i=0;i<s.cuts;i++){const x=cutX(i,s);g.setLineDash(st.cuts[i]?[]:[9,7]);g.strokeStyle=st.cuts[i]?"#fff":"#2b1a47";g.lineWidth=st.cuts[i]?10:4;g.beginPath();g.moveTo(x,95);g.lineTo(x,225);g.stroke()}g.setLineDash([]);
+  rr("#eef4ff",P.x-9,P.y-60,28,72,8);rr("#ff5d63",P.x-9,P.y-100,20,42,8)}
+ if(s.type==="pour"){const tilt=P.down&&!done?Math.max(0,Math.min(1,(st.y0-P.y)/120)):0;st.p=Math.min(1,st.p+tilt*dt*.45);pot(s.liq,st.p);rr("#fff",320,130,22,130);rr(s.liq,320,260-st.p*130,22,st.p*130,4);rr("#ff5d63",312,154,38,6,3);
+  if(tilt){g.strokeStyle=s.liq;g.lineWidth=5+tilt*12;g.beginPath();g.moveTo(135,75);g.quadraticCurveTo(175,75,180,125);g.stroke()}
+  g.save();g.translate(95,75);g.rotate(tilt*1.1);rr("#8fd3ff",-40,-35,75,70,14);g.restore();if(st.p>=1)end(10)}
+ if(s.type==="timing"){st.t+=dt*(s.speed||1);st.v=.5-.5*Math.cos(st.t*2);pot("#8fd3ff",.7);for(let i=0;i<8;i++)ell("#fff",135+i*19,135-((now/8+i*31)%60)*st.v,4+st.v*6,4+st.v*6);
+  rr("#fff",40,48,320,26,13);rr("#62d9b2",40+320*.65,48,320*.14,26,4);rr("#ff5d63",36+320*st.v,40,10,42,5);txt(s.label,200,110)}
+ if(s.type==="stir"){pot("#ffc94d",.7);ell("#ffc94d",200,160,115,85);for(let i=0;i<10;i++){const a=st.p+i*.63;ell(["#ff8c2b","#a8e063","#d79be8"][i%3],200+Math.cos(a)*(35+i*6),160+Math.sin(a)*(25+i*4),13,10,a)}
+  rr("#b9773f",P.x-7,P.y-80,14,80,7);ell("#b9773f",P.x,P.y,18,24);txt(Math.min(100,Math.floor(Math.abs(st.p)/s.turns/6.283*100))+"%",200,32)}
+ if(s.type==="drop"){pot("#ffc94d",0);for(const o of st.pos)if(!o.in)food(o.k,o.x,o.y,.6)}
+ if(s.type==="toss"){st.t=Math.max(0,st.t-dt*1.4);ell("#564a70",185,235,120,35);rr("#2b1a47",295,225,95,18);const h=Math.sin(st.t*Math.PI)*150;for(let i=0;i<5;i++)food("vongola",115+i*35,225-h-(i%2)*14,.5);
+  g.strokeStyle="#ffd43b";g.lineWidth=5;for(let i=0;i<8;i++){g.beginPath();g.ellipse(185,228-h*.8,70-i*6,12+i,i*.5,0,5);g.stroke()}txt(st.n+" / "+s.n,200,70,36);if(!st.t&&!done)txt("SU! ↑",200,120)}
+ if(!done&&left<=0){const q=s.type==="clean"?st.pos.filter(o=>!o.d).length/5:s.type==="chop"?st.cuts.filter(Boolean).length/s.cuts:s.type==="drop"?st.pos.filter(o=>o.in).length/3:s.type==="stir"?Math.abs(st.p)/s.turns/6.283:s.type==="toss"?st.n/s.n:0;end(q*50)}
+ if(banner){banner.t-=dt;const k=1+Math.max(0,banner.t-1.2)*3;txt(banner.s,200,170,56*k,banner.s==="PERFECT!"?"#ffd43b":banner.s==="GOOD!"?"#62d9b2":"#ff5d63");
+  if(banner.s==="PERFECT!")for(let i=0;i<12;i++){const a=i*.524,d=(1.5-banner.t)*180;txt("★",200+Math.cos(a)*d,150+Math.sin(a)*d,22)}
+  if(banner.t<=0){banner=null;if(si+1<R.steps.length)step(si+1);else result()}}}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;meters(now);if(!$("game").hidden&&!cv.hidden&&R)draw(dt,now);requestAnimationFrame(loop)}
+RECIPES.forEach(r=>r.final=null);
+const _start=start;start=r=>{r.final=null;_start(r)};
+load(0);requestAnimationFrame(loop);
+</script></body></html>
